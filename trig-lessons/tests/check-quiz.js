@@ -72,7 +72,7 @@ async function examChecks(page, problems) {
 
   // 2. Answer each kind of question through the screen
   const kindsSeen = [];
-  for (const kind of ["mcq", "frac", "num", "deg", "self"]) {
+  for (const kind of ["mcq", "frac", "num", "deg", "self"].filter((k) => bank.kinds[k])) {
     const ok = await page.evaluate((kind) => {
       const E = window.__examTest;
       for (let n = 0; n < 500; n++) for (const t of E.topics) { const q = E.make(t.id); if (q.kind === kind) { E.practice(q); return true; } }
@@ -147,7 +147,7 @@ async function examChecks(page, problems) {
   await page.locator(".kb-back").click();
   await page.waitForTimeout(1200);
   const back = await page.evaluate(() => ({ url: location.pathname, score: document.querySelector("#app .big-score") && document.querySelector("#app .big-score").textContent.replace(/\s+/g, " ").trim() }));
-  if (!back.url.includes("/exam/") || back.score !== shown) problems.push(`exam link: expected to come back to the results (${shown}), got ${JSON.stringify(back)}`);
+  if (!/\/(science-)?exam\/$/.test(back.url) || back.score !== shown) problems.push(`exam link: expected to come back to the results (${shown}), got ${JSON.stringify(back)}`);
   console.log(`exam: after-each-question mode ${eachRun.join("")} = ${eachScore};`);
   console.log(`exam: kinds ${JSON.stringify(bank.kinds)}; answered ${kindsSeen.join(", ")} through the screen; exam ${shown} (${plan.wrong.length} wrong, ${plan.self} proofs); link → ${there.url} → back to results`);
 }
